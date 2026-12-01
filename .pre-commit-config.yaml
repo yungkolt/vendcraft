@@ -1,0 +1,63 @@
+# Install once: `uv tool install pre-commit && pre-commit install`
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+        exclude: ^web/tsconfig.*\.json$ # tsconfig allows comments
+      - id: check-added-large-files
+      - id: detect-private-key
+      - id: check-merge-conflict
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.28.0
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: ruff-api
+        name: ruff (api)
+        entry: bash -c 'cd api && uv run ruff format . && uv run ruff check --fix .'
+        language: system
+        files: ^api/.*\.py$
+        pass_filenames: false
+      - id: mypy-api
+        name: mypy (api)
+        entry: bash -c 'cd api && uv run mypy'
+        language: system
+        files: ^api/.*\.py$
+        pass_filenames: false
+      - id: ruff-worker
+        name: ruff (worker)
+        entry: bash -c 'cd worker && uv run ruff format . && uv run ruff check --fix .'
+        language: system
+        files: ^worker/.*\.py$
+        pass_filenames: false
+      - id: mypy-worker
+        name: mypy (worker)
+        entry: bash -c 'cd worker && uv run mypy'
+        language: system
+        files: ^worker/.*\.py$
+        pass_filenames: false
+      - id: web
+        name: prettier + eslint (web)
+        entry: bash -c 'cd web && pnpm exec prettier --write . && pnpm lint'
+        language: system
+        files: ^web/.*\.(ts|tsx|js|json|css|html)$
+        pass_filenames: false
+      - id: terraform-fmt
+        name: terraform fmt
+        entry: terraform fmt -recursive
+        language: system
+        files: \.tf$
+        pass_filenames: false
+      - id: psscriptanalyzer
+        name: PSScriptAnalyzer
+        entry: pwsh -NoProfile -Command "$r = Invoke-ScriptAnalyzer -Path . -Recurse -Severity Warning,Error; $r | Format-Table; if ($r) { exit 1 }"
+        language: system
+        files: \.(ps1|psm1)$
+        pass_filenames: false

@@ -1,0 +1,78 @@
+# Local development stack. `make up` builds and starts everything.
+#   Console   http://localhost:5173
+#   API docs  http://localhost:8000/docs
+#   Postgres  localhost:5432  (vendcraft / vendcraft)
+#   Azurite   localhost:10000 (Blob, used for Terraform state from Phase 6)
+name: vendcraft
+
+x-db-url: &db-url postgresql+psycopg://vendcraft:vendcraft@postgres:5432/vendcraft
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vendcraft
+      POSTGRES_PASSWORD: vendcraft # local-only throwaway credential
+      POSTGRES_DB: vendcraft
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vendcraft -d vendcraft"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --location /data --loose
+    ports: ["10000:10000", "10001:10001", "10002:10002"]
+    volumes: [azurite:/data]
+
+  api:
+    build: ./api
+    environment:
+      VENDCRAFT_ENV: local
+      VENDCRAFT_DATABASE_URL: *db-url
+      VENDCRAFT_CORS_ORIGINS: '["http://localhost:5173"]'
+    # Dev override: migrate, then serve with hot reload from the mounted source.
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn vendcraft_api.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir src"
+    ports: ["8000:8000"]
+    volumes:
+      - ./api/src:/app/src
+      - ./api/migrations:/app/migrations
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  worker:
+    build: ./worker
+    environment:
+      VENDCRAFT_DATABASE_URL: *db-url
+      VENDCRAFT_WORKER_ID: worker-local-1
+      VENDCRAFT_DRY_RUN: "true"
+    volumes:
+      - ./worker/src:/app/src
+    # The API container runs migrations; wait until it's serving.
+    depends_on:
+      api: { condition: service_healthy }
+    stop_grace_period: 30s
+
+  web:
+    build:
+      context: ./web
+      target: dev
+    environment:
+      VITE_API_PROXY_TARGET: http://api:8000
+    ports: ["5173:5173"]
+    volumes:
+      - ./web/src:/app/src
+      - ./web/public:/app/public
+      - ./web/index.html:/app/index.html
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  azurite:

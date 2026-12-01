@@ -1,0 +1,52 @@
+# Secrets and local config — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Terraform (state is sensitive and lives in remote storage)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan*
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+# Keep provider lock files committed
+!.terraform.lock.hcl
+
+# Scanner / test output
+maester/output/
+TestResults/
+*.TestResults.xml
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
