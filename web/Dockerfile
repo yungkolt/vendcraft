@@ -18,6 +18,6 @@ FROM base AS build
 COPY . .
 RUN pnpm build
 
-FROM nginx:1.29-alpine AS prod
+FROM nginx:1.31-alpine AS prod
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
