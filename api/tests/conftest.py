@@ -53,3 +53,25 @@ def db_session() -> Iterator[Session]:
             session.close()
             transaction.rollback()
     engine.dispose()
+
+
+@pytest.fixture
+def api(db_session: Session) -> Iterator[TestClient]:
+    """API client whose requests all run inside the rolled-back test transaction."""
+    from contextlib import nullcontext
+
+    from vendcraft_api.db import get_session
+    from vendcraft_api.routes.orders import get_session_factory
+
+    app = create_app()
+    settings = Settings(
+        env="ci",
+        auth_mode="dev",
+        event_stream_poll_seconds=0.01,
+        event_stream_max_seconds=2,
+    )
+    app.dependency_overrides[get_settings] = lambda: settings
+    app.dependency_overrides[get_session] = lambda: db_session
+    app.dependency_overrides[get_session_factory] = lambda: lambda: nullcontext(db_session)
+    with TestClient(app) as client:
+        yield client

@@ -111,7 +111,9 @@ def transition_order(
     payload: dict[str, Any] | None = None,
 ) -> OrderEvent:
     """Move an order to ``target`` and record why. Raises ``IllegalTransitionError``."""
-    order = session.scalars(select(Order).where(Order.id == order_id).with_for_update()).first()
+    order = session.scalars(
+        select(Order).where(Order.id == order_id).with_for_update(of=Order)
+    ).first()
     if order is None:
         raise OrderNotFoundError(str(order_id))
 

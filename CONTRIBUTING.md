@@ -71,11 +71,15 @@ Use the same names in code, API, UI and docs: `tenant`, `operator`, `agent`,
 - **Order states:** `DRAFT → PLANNING → PLANNED → POLICY_CHECK → COST_CHECK →
   AWAITING_APPROVAL → APPLYING → VALIDATING → [WATCHING →] DISPENSED`;
   failures `PLAN_FAILED | POLICY_FAILED | APPLY_FAILED | VALIDATION_FAILED`;
-  plus `REJECTED | CANCELLED`; rollback `WATCHING → ROLLING_BACK → REVERTED`
-  ([ADR 0005](docs/adr/0005-automatic-rollback.md)); day-2
+  plus `REJECTED | CANCELLED`; rollback `WATCHING → ROLLING_BACK → REVERTED`, or `ROLLBACK_FAILED` (retry or
+  destroy) ([ADR 0005](docs/adr/0005-automatic-rollback.md)); day-2
   `DRIFTED → EXPIRING → DESTROYING → DESTROYED`, and `REVERTED` after an Undo.
 - **Finding states:** `OPEN → FIX_PROPOSED → FIX_IN_PROGRESS → RESOLVED`, or
   `ACCEPTED_RISK` / `NOT_APPLICABLE`.
 - **Lease states:** `REQUESTED → AWAITING_APPROVAL → ACTIVE → EXPIRING →
   DESTROYING → DESTROYED`, or `REJECTED`.
 - **Order origin:** `operator | agent | schedule | revert | auto_rollback`.
+- **Roles:** `Vendcraft.Operator` (propose, cancel, accept risk), `Vendcraft.Approver`
+  (approve / reject), `Vendcraft.Admin` (tenants), `Vendcraft.Agent` (read, propose,
+  cancel its own orders). The agent role caps a caller: an agent never gets another
+  role's permissions. Nobody approves their own order, except revert orders.

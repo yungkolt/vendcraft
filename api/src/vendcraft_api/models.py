@@ -27,7 +27,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from vendcraft_api.db import Base
 from vendcraft_api.domain.states import FindingState, OrderOrigin, OrderState, Severity
@@ -227,6 +227,10 @@ class Product(Base):
     description: Mapped[str] = mapped_column(Text, default="", server_default="")
     created_at: Mapped[datetime] = _created_at()
 
+    versions: Mapped[list["ProductVersion"]] = relationship(
+        back_populates="product", order_by="ProductVersion.created_at.desc()"
+    )
+
 
 class ProductVersion(Base):
     __tablename__ = "product_versions"
@@ -239,6 +243,8 @@ class ProductVersion(Base):
     # ADR 0004: products whose changes can't be undone say so up front.
     reversible: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
     created_at: Mapped[datetime] = _created_at()
+
+    product: Mapped[Product] = relationship(back_populates="versions")
 
 
 # ---- Orders -----------------------------------------------------------------------
@@ -290,6 +296,16 @@ class Order(Base):
     watch_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _created_at()
     updated_at: Mapped[datetime] = _updated_at()
+
+    version: Mapped[ProductVersion] = relationship(lazy="joined", innerjoin=True)
+
+    @property
+    def product_id(self) -> str:
+        return self.version.product_id
+
+    @property
+    def product_version(self) -> str:
+        return self.version.version
 
 
 class OrderEvent(Base):
