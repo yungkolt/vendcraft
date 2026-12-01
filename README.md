@@ -66,6 +66,19 @@ make test-integration   # needs `make up`
 make help        # everything else
 ```
 
+### Command line
+
+```bash
+cd cli && uv sync
+export VENDCRAFT_USER=ops@contoso.example VENDCRAFT_ROLES=Vendcraft.Operator
+uv run vendcraft health
+uv run vendcraft findings list --severity high --severity critical
+uv run vendcraft orders propose --product sandbox-lz --tenant <id> -i environment=dev --watch
+uv run vendcraft --json orders list      # machine-readable output for scripts
+```
+
+Exit codes are scriptable: 3 not allowed, 4 wrong state, 5 not found, 6 invalid, 7 API unreachable.
+
 ## Repository layout
 
 | Path | What |
@@ -73,6 +86,7 @@ make help        # everything else
 | [`api/`](api) | FastAPI service; owns the database schema (Alembic) |
 | [`worker/`](worker) | Job runner with Terraform, PowerShell 7, Pester, Maester |
 | [`web/`](web) | React operator console |
+| [`cli/`](cli) | `vendcraft` command-line client and the typed API client the MCP server will reuse |
 | `mcp/` | MCP server for agents (Phase 7) |
 | `catalog/` | Products: manifest + Terraform module + docs + tests (Phase 5) |
 | `checks/` | Vendcraft's own checks and fix guides (Phase 4–5) |

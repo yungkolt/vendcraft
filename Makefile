@@ -3,7 +3,9 @@ SHELL := bash
 .DEFAULT_GOAL := help
 
 TEST_DB_URL ?= postgresql+psycopg://vendcraft:vendcraft@localhost:5432/vendcraft_test
-PY_PROJECTS := api worker
+PY_PROJECTS := api worker cli
+# Projects with tests that need Postgres.
+DB_PROJECTS := api worker
 
 .PHONY: help
 help: ## Show this help
@@ -49,7 +51,7 @@ test: ## Unit tests (no database or cloud needed)
 
 test-integration: ## Integration tests against the compose Postgres (make up first)
 	cd api && VENDCRAFT_DATABASE_URL=$(TEST_DB_URL) uv run alembic upgrade head
-	for p in $(PY_PROJECTS); do (cd $$p && VENDCRAFT_TEST_DATABASE_URL=$(TEST_DB_URL) uv run pytest -m integration); done
+	for p in $(DB_PROJECTS); do (cd $$p && VENDCRAFT_TEST_DATABASE_URL=$(TEST_DB_URL) uv run pytest -m integration); done
 
 check: lint test ## Everything CI runs, minus Docker builds
 

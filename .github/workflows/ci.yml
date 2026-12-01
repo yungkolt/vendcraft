@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [api, worker]
+        project: [api, worker, cli]
     services:
       postgres:
         image: postgres:16-alpine

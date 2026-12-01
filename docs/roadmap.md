@@ -9,7 +9,7 @@ with passing tests, an updated [architecture.md](architecture.md), and a
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Repo bootstrap & local stack: compose, API health, Postgres job queue, worker image, console shell, CI | Done |
-| 2 | API core: tenants, findings, orders, append-only events, order/finding state machines, CLI | In progress — 2a done, 2b API in review, 2c CLI next |
+| 2 | API core: tenants, findings, orders, append-only events, order/finding state machines, CLI | In review — 2a and 2b done, 2c CLI in review |
 | 3 | Tenant onboarding & secretless read access: multi-tenant Reader/Operator apps, managed identity federation, consent verification | Planned |
 | 4 | Scan engine: wrap Maester, ScubaGear, Azure Policy, Resource Graph and a few Vendcraft checks into normalized findings | Planned |
 | 5 | Recommendations, fix guides & catalog: products as Terraform modules, layered tenant profiles | Planned |

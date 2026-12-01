@@ -3,7 +3,7 @@
 version: 2
 updates:
   - package-ecosystem: uv
-    directories: ["/api", "/worker"]
+    directories: ["/api", "/worker", "/cli"]
     schedule: { interval: weekly, day: monday }
     groups:
       python:
