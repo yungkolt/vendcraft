@@ -2,7 +2,7 @@
 # Two targets:
 #   dev   – Vite dev server with hot reload (used by docker-compose)
 #   prod  – static build served by nginx (used in the cloud, Phase 12)
-FROM node:24-bookworm-slim AS base
+FROM node:25-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm PATH="/pnpm:$PATH"
 RUN corepack enable
 WORKDIR /app
