@@ -3,6 +3,8 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 
 from vendcraft_api.config import Settings, get_settings
 from vendcraft_api.main import create_app
@@ -30,3 +32,24 @@ def db_client() -> Iterator[TestClient]:
     db.get_sessionmaker.cache_clear()
     with make_client(env="local", database_url=TEST_DATABASE_URL) as client:
         yield client
+
+
+@pytest.fixture
+def db_session() -> Iterator[Session]:
+    """A session inside a transaction that is always rolled back.
+
+    Order events and receipts are append-only (DELETE is blocked by a trigger),
+    so tests clean up by rolling back rather than deleting.
+    """
+    if not TEST_DATABASE_URL:
+        pytest.skip("VENDCRAFT_TEST_DATABASE_URL not set")
+    engine = create_engine(TEST_DATABASE_URL)
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        session = Session(bind=connection, join_transaction_mode="create_savepoint")
+        try:
+            yield session
+        finally:
+            session.close()
+            transaction.rollback()
+    engine.dispose()

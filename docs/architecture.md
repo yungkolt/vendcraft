@@ -37,3 +37,50 @@ This file describes **what exists today** and is updated at the end of each phas
   `VENDCRAFT_ENV=local` (404 elsewhere). Operator auth arrives in Phase 8.
 - Every tool in the worker image is pinned and verified
   ([runbook](runbooks/upgrade-tools.md)).
+
+## Phase 2a — domain model
+
+### Layers in the API
+
+```
+domain/states.py      pure rules: order + finding state machines (no DB, no framework)
+        ▲
+services/*.py         the only code that changes state: lock row → check rule → write → audit event
+        ▲
+models.py + Alembic   tables, CHECK constraints, append-only triggers
+```
+
+### Tables
+
+| Table | Purpose |
+|---|---|
+| `tenants` | Managed Entra tenants; consent level (`none`/`reader`/`operator`), optional subscriptions |
+| `scan_runs` | One scanner run against one tenant |
+| `findings` | Normalized scanner results, unique per (tenant, source, check, resource) |
+| `products`, `product_versions` | Catalog; each version stores its manifest and whether it's `reversible` |
+| `orders` | Change requests with state, origin (`operator`/`agent`/`schedule`/`revert`/`auto_rollback`), idempotency key, link to the finding it fixes and to the order it reverts, watch window end |
+| `order_events` | Append-only history of every state change, with actor and payload |
+| `receipts` | Immutable record per order, with a `previous_sha256` column for a tamper-evident chain |
+
+### Guardrails the database enforces (not just the code)
+
+- **Valid states only:** every enumerated column has a CHECK constraint generated
+  from the domain enums.
+- **Audit trail can't be rewritten:** triggers reject `UPDATE`, `DELETE` and
+  `TRUNCATE` on `order_events` and `receipts`.
+- **Agent orders name their client** (`origin = 'agent'` requires `origin_client`).
+- **Revert orders point at what they revert**, and only revert orders may.
+- **Accepted risk is owned:** `ACCEPTED_RISK` requires a reason, an expiry and
+  who accepted it; leaving that state clears them.
+- **Idempotency:** `(created_by, idempotency_key)` is unique; a retried request
+  returns the original order, a reused key with a different request is rejected.
+
+### State machine notes
+- An order can be **cancelled** only before anything may have changed in the
+  tenant (up to `AWAITING_APPROVAL`). After that, the way out is rollback or
+  destroy, never a cancel that leaves changes behind.
+- `APPLYING` is reachable only from `COST_CHECK` (no approval needed) or
+  `AWAITING_APPROVAL` — every apply passes the gates.
+- Over-budget orders end in `POLICY_FAILED`: the budget is a policy.
+- `ROLLBACK_FAILED` (added in this phase) means a revert didn't complete; a
+  human can retry the rollback or tear the change down.
