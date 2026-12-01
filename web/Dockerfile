@@ -4,9 +4,11 @@
 #   prod  – static build served by nginx (used in the cloud, Phase 12)
 FROM node:24-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm PATH="/pnpm:$PATH"
-RUN corepack enable
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
+# Install the exact pnpm version pinned in package.json ("packageManager").
+# Uses npm rather than corepack, which Node 25+ no longer ships.
+RUN npm install -g "$(node -p "require('./package.json').packageManager")"
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 FROM base AS dev
