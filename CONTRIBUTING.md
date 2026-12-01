@@ -23,12 +23,31 @@
 7. **Least privilege.** Read and write apps are separate; tenants can consent
    to Reader only. High-risk Graph permissions need an ADR.
 
-## Workflow
+## Pull requests
 
-- Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:` …), small
-  PR-sized commits. Phases end with a `phase-N` tag.
-- Write an ADR in `docs/adr/` for any decision someone might ask "why?" about.
-- Before pushing: `make check` (and `make test-integration` with `make up` running).
+`main` is protected: every change lands through a pull request, CI must
+pass, history can't be rewritten, and PRs are squash-merged.
+
+1. Branch from `main` with a type prefix: `feat/…`, `fix/…`, `docs/…`,
+   `chore/…`, `refactor/…`, `test/…` (e.g. `feat/phase-2-api-core`).
+2. Keep a PR to one concern. Large phases ship as several PRs.
+3. Before pushing: `make check`, plus `make test-integration` with `make up`
+   running if the database or queue changed.
+4. Title the PR with [Conventional Commits](https://www.conventionalcommits.org/)
+   (`feat(api): add tenants endpoints`). The squash commit uses the title, so
+   `main` reads as a clean changelog.
+5. Fill in the PR template, especially **Risk and how to undo**. Every PR
+   should be revertible with one `git revert` of its squash commit; say so
+   explicitly when it isn't (e.g. a migration without a working downgrade).
+6. The maintainer reviews the diff and merges. The branch is deleted on merge.
+7. Phases end with a `phase-N` tag on `main`.
+
+Dependabot opens grouped weekly PRs for Python, npm, Docker base images and
+GitHub Actions. Pinned tools inside the worker image (Terraform, PowerShell,
+Pester, Maester) are upgraded by hand — see
+[docs/runbooks/upgrade-tools.md](docs/runbooks/upgrade-tools.md).
+
+Write an ADR in `docs/adr/` for any decision someone might ask "why?" about.
 
 ## Code standards
 

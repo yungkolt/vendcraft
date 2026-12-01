@@ -1,0 +1,9 @@
+# Every path is owned by the maintainer. Guardrail-critical paths are listed
+# explicitly so the intent survives when more owners are added later.
+*                    @yungkolt
+
+/policy/             @yungkolt
+/catalog/            @yungkolt
+/profiles/           @yungkolt
+/platform/           @yungkolt
+/.github/            @yungkolt
