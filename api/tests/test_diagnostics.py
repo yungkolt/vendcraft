@@ -8,7 +8,7 @@ from .conftest import make_client
 
 @pytest.mark.parametrize("env", ["ci", "cloud"])
 def test_diagnostics_hidden_outside_local(env: str) -> None:
-    client = make_client(env=env)
+    client = make_client(env=env, auth_mode="entra" if env == "cloud" else "dev")
     assert client.post("/api/v1/diagnostics/ping").status_code == 404
     assert client.get(f"/api/v1/diagnostics/jobs/{uuid.uuid4()}").status_code == 404
 

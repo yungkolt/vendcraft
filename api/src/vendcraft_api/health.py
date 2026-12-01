@@ -81,8 +81,8 @@ def livez() -> dict[str, str]:
 
 @router.get("/healthz", response_model=HealthResponse, summary="API, database and worker status")
 def healthz(
-    probe: HealthProbe = Depends(get_health_probe),  # noqa: B008 - FastAPI dependency
-    settings: Settings = Depends(get_settings),  # noqa: B008
+    probe: HealthProbe = Depends(get_health_probe),
+    settings: Settings = Depends(get_settings),
 ) -> HealthResponse:
     now = datetime.now(UTC)
     components: dict[str, Component] = {"api": Component(status="ok")}

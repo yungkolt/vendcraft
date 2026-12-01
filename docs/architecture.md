@@ -84,3 +84,37 @@ models.py + Alembic   tables, CHECK constraints, append-only triggers
 - Over-budget orders end in `POLICY_FAILED`: the budget is a policy.
 - `ROLLBACK_FAILED` (added in this phase) means a revert didn't complete; a
   human can retry the rollback or tear the change down.
+
+## Phase 2b — HTTP API and role rules
+
+### Request path
+
+```
+request → get_principal (who)      → require(Action) (may they?) → route
+          dev: identity headers       ROLE_PERMISSIONS + agent cap     validates inputs,
+          entra: 401 until Phase 8                                     calls services/*
+```
+
+### Role rules (`auth.py`), all tested
+
+| Rule | Where |
+|---|---|
+| Agents may read, propose, and cancel only their own orders | `ROLE_PERMISSIONS[AGENT]`, `cancel_order` |
+| A caller with the agent role gets *only* agent permissions, whatever else it holds | `Principal.permissions` |
+| Agents must name their client; their orders are recorded as `agent` + client | `get_principal`, `propose_order` |
+| Callers never choose an order's origin (no client can create a revert order) | `propose_order` |
+| Nobody approves their own order, except reverts (ADR 0004) | `approve_order` |
+| Tenants can't be given consent through the API | `TenantCreate` / `TenantUpdate` have no `consent_level` |
+| Dev header auth can't run in the cloud; Entra mode fails closed | `Settings` validator, `get_principal` |
+
+### Live order updates
+`GET /api/v1/orders/{id}/events/stream` is a Server-Sent Events stream. It
+replays history, polls for new events, ends with an `end` event when the order
+reaches a terminal state, and closes after `event_stream_max_seconds` so
+clients reconnect with `Last-Event-ID`. Polling works through any proxy;
+Postgres `LISTEN/NOTIFY` can replace it if volume grows.
+
+### Errors
+`IllegalTransitionError` → **409** (valid request, wrong state), unknown
+references or bad inputs → **422**, missing identity → **401**, not allowed →
+**403**.

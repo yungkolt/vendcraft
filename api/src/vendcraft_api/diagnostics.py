@@ -20,7 +20,7 @@ from vendcraft_api.models import Job
 PING_JOB_KIND = "diagnostics.ping"
 
 
-def require_diagnostics(settings: Settings = Depends(get_settings)) -> None:  # noqa: B008
+def require_diagnostics(settings: Settings = Depends(get_settings)) -> None:
     if not settings.diagnostics_enabled:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
@@ -62,7 +62,7 @@ class JobOut(BaseModel):
     response_model=JobOut,
     summary="Enqueue a ping job for the worker",
 )
-def enqueue_ping(session: Session = Depends(get_session)) -> JobOut:  # noqa: B008
+def enqueue_ping(session: Session = Depends(get_session)) -> JobOut:
     job = Job(kind=PING_JOB_KIND, payload={})
     session.add(job)
     session.commit()
@@ -71,7 +71,7 @@ def enqueue_ping(session: Session = Depends(get_session)) -> JobOut:  # noqa: B0
 
 
 @router.get("/jobs/{job_id}", response_model=JobOut, summary="Read a job's status")
-def get_job(job_id: uuid.UUID, session: Session = Depends(get_session)) -> JobOut:  # noqa: B008
+def get_job(job_id: uuid.UUID, session: Session = Depends(get_session)) -> JobOut:
     job = session.get(Job, job_id)
     if job is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="job not found")
