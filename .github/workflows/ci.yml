@@ -95,6 +95,12 @@ jobs:
           terraform_version: 1.17.2
       - name: terraform fmt
         run: terraform fmt -check -recursive .
+      - name: terraform validate + test (platform/identity, mock provider)
+        working-directory: platform/identity
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+          terraform test
       - name: PSScriptAnalyzer
         shell: pwsh
         run: |

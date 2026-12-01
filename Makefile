@@ -53,7 +53,12 @@ test-integration: ## Integration tests against the compose Postgres (make up fir
 	cd api && VENDCRAFT_DATABASE_URL=$(TEST_DB_URL) uv run alembic upgrade head
 	for p in $(DB_PROJECTS); do (cd $$p && VENDCRAFT_TEST_DATABASE_URL=$(TEST_DB_URL) uv run pytest -m integration); done
 
-check: lint test ## Everything CI runs, minus Docker builds
+check: lint test tf-test ## Everything CI runs, minus Docker builds
+
+## ---- Terraform ------------------------------------------------------------
+.PHONY: tf-test
+tf-test: ## Validate and test Terraform modules (mock providers, no Azure sign-in)
+	cd platform/identity && terraform init -backend=false -input=false >/dev/null && terraform validate && terraform test
 
 ## ---- Database -------------------------------------------------------------
 .PHONY: migrate migration
