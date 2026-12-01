@@ -8,6 +8,7 @@ ARG TERRAFORM_VERSION=1.17.2
 ARG PWSH_VERSION=7.7.0
 ARG PESTER_VERSION=5.9.1
 ARG MAESTER_VERSION=2.3.0
+ARG GRAPH_AUTH_VERSION=2.41.2
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -47,13 +48,28 @@ RUN set -eux; \
     ln -s /opt/microsoft/powershell/pwsh /usr/local/bin/pwsh; \
     pwsh -NoLogo -NoProfile -Command '$PSVersionTable.PSVersion'
 
-# Pester and Maester, pinned, installed for all users.
+# PowerShell modules, each pinned exactly. Maester declares "any Pester" and a minimum
+# Graph SDK version, so installing it pulls the newest of both. Install the pins, then
+# remove any other versions dependency resolution added, and fail the build unless
+# exactly one version of each module remains.
 RUN pwsh -NoLogo -NoProfile -Command "\
       \$ErrorActionPreference = 'Stop'; \
       Set-PSRepository -Name PSGallery -InstallationPolicy Trusted; \
-      Install-Module -Name Pester -RequiredVersion ${PESTER_VERSION} -Scope AllUsers -Force -SkipPublisherCheck; \
-      Install-Module -Name Maester -RequiredVersion ${MAESTER_VERSION} -Scope AllUsers -Force; \
-      Get-Module -ListAvailable Pester, Maester | Format-Table Name, Version"
+      \$pins = @{ 'Pester' = '${PESTER_VERSION}'; 'Microsoft.Graph.Authentication' = '${GRAPH_AUTH_VERSION}'; 'Maester' = '${MAESTER_VERSION}' }; \
+      Install-Module -Name Pester -RequiredVersion \$pins['Pester'] -Scope AllUsers -Force -SkipPublisherCheck; \
+      Install-Module -Name Microsoft.Graph.Authentication -RequiredVersion \$pins['Microsoft.Graph.Authentication'] -Scope AllUsers -Force; \
+      Install-Module -Name Maester -RequiredVersion \$pins['Maester'] -Scope AllUsers -Force; \
+      foreach (\$name in \$pins.Keys) { \
+        Get-InstalledModule -Name \$name -AllVersions | \
+          Where-Object { \$_.Version.ToString() -ne \$pins[\$name] } | \
+          ForEach-Object { Uninstall-Module -Name \$name -RequiredVersion \$_.Version -Force } \
+      }; \
+      \$mods = Get-Module -ListAvailable -Name @(\$pins.Keys); \
+      \$mods | Format-Table Name, Version; \
+      foreach (\$name in \$pins.Keys) { \
+        \$found = @(\$mods | Where-Object Name -eq \$name); \
+        if (\$found.Count -ne 1 -or \$found[0].Version.ToString() -ne \$pins[\$name]) { throw ('module pin mismatch: ' + \$name) } \
+      }"
 
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
 

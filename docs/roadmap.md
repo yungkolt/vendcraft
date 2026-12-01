@@ -8,7 +8,7 @@ with passing tests, an updated [architecture.md](architecture.md), and a
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Repo bootstrap & local stack: compose, API health, Postgres job queue, worker image, console shell, CI | In progress — Docker + CI verification pending |
+| 1 | Repo bootstrap & local stack: compose, API health, Postgres job queue, worker image, console shell, CI | Done locally — first CI run pending |
 | 2 | API core: tenants, findings, orders, append-only events, order/finding state machines, CLI | Planned |
 | 3 | Tenant onboarding & secretless read access: multi-tenant Reader/Operator apps, managed identity federation, consent verification | Planned |
 | 4 | Scan engine: wrap Maester, ScubaGear, Azure Policy, Resource Graph and a few Vendcraft checks into normalized findings | Planned |
