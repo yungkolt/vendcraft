@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Worker image: Python + Terraform + PowerShell 7 (Pester, Maester).
 # Every tool version is pinned here and upgraded deliberately (see docs/runbooks/upgrade-tools.md).
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 
 ARG TARGETARCH=amd64
 ARG TERRAFORM_VERSION=1.17.2
