@@ -22,7 +22,7 @@ with passing tests, an updated [architecture.md](architecture.md), and a
 | Phase | Scope |
 |---|---|
 | 9 | Sandbox leases: one RG, budget, TTL and Azure Policy per agent workspace; in-lease orders auto-approve; automatic teardown |
-| 10 | Staged enforcement ([ADR 0004](adr/0004-safe-rollout-and-undo.md)): observe mode for CA and Azure Policy, impact report of what would break, promote, scoped exceptions, one-click Undo, rollout rings across tenants |
+| 10 | Staged enforcement ([ADR 0004](adr/0004-safe-rollout-and-undo.md)): observe mode for CA and Azure Policy, impact report of what would break, promote, scoped exceptions, one-click Undo, **watch window with automatic rollback** ([ADR 0005](adr/0005-automatic-rollback.md)), rollout rings across tenants |
 | 11 | Reconcile: drift (Terraform + Microsoft Tenant Configuration Management), expiry, estimate vs. actual cost, credential expiry |
 
 ## Milestone 3 — shippable
@@ -34,11 +34,22 @@ with passing tests, an updated [architecture.md](architecture.md), and a
 | 14 | Demo mode with a simulated tenant, docs, demo video |
 | 15 | Stretch: AWS adapter, Azure Lighthouse / GDAP adapters, showcase view |
 
+## Ideas backlog
+
+- **Tamper-evident receipts:** each receipt stores the hash of the previous
+  one, so history can't be edited quietly; exportable as proof for a client
+  or auditor.
+- **Exception debt:** every temporary exception (policy exemption, CA
+  exclusion) has an owner and expiry and becomes a finding when it lapses.
+
 ## Principles that shape every phase
 
 - **Agents propose, humans approve.** Enforced server-side, never by prompt.
 - **Fix without fear.** Observe before enforce, show the impact, prefer scoped
   exceptions, and make every change undoable ([ADR 0004](adr/0004-safe-rollout-and-undo.md)).
+- **Roll it out, walk away.** Changes are watched after they apply; if they
+  start breaking things, Vendcraft reverts them and shows the evidence
+  ([ADR 0005](adr/0005-automatic-rollback.md)).
 - **Wrap, don't rebuild.** Use trusted scanners; add value after the scan
   ([ADR 0003](adr/0003-wrap-scanners.md)).
 - **No secrets.** Managed identity and federated credentials only.

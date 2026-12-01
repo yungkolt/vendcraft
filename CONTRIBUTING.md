@@ -50,12 +50,13 @@ Use the same names in code, API, UI and docs: `tenant`, `operator`, `agent`,
 `product`, `order`, `finding`, `lease`, `receipt`.
 
 - **Order states:** `DRAFT → PLANNING → PLANNED → POLICY_CHECK → COST_CHECK →
-  AWAITING_APPROVAL → APPLYING → VALIDATING → DISPENSED`; failures
-  `PLAN_FAILED | POLICY_FAILED | APPLY_FAILED | VALIDATION_FAILED`; plus
-  `REJECTED | CANCELLED`; day-2 `DRIFTED → EXPIRING → DESTROYING → DESTROYED`
-  and `REVERTED`.
+  AWAITING_APPROVAL → APPLYING → VALIDATING → [WATCHING →] DISPENSED`;
+  failures `PLAN_FAILED | POLICY_FAILED | APPLY_FAILED | VALIDATION_FAILED`;
+  plus `REJECTED | CANCELLED`; rollback `WATCHING → ROLLING_BACK → REVERTED`
+  ([ADR 0005](docs/adr/0005-automatic-rollback.md)); day-2
+  `DRIFTED → EXPIRING → DESTROYING → DESTROYED`, and `REVERTED` after an Undo.
 - **Finding states:** `OPEN → FIX_PROPOSED → FIX_IN_PROGRESS → RESOLVED`, or
   `ACCEPTED_RISK` / `NOT_APPLICABLE`.
 - **Lease states:** `REQUESTED → AWAITING_APPROVAL → ACTIVE → EXPIRING →
   DESTROYING → DESTROYED`, or `REJECTED`.
-- **Order origin:** `operator | agent | schedule | revert`.
+- **Order origin:** `operator | agent | schedule | revert | auto_rollback`.

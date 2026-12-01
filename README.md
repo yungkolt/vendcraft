@@ -22,6 +22,9 @@ of breaking existing apps and workflows. Vendcraft deploys changes in observe
 mode first (Conditional Access report-only, Azure Policy audit), shows exactly
 what would break before you enforce, uses scoped, time-boxed exceptions instead
 of giving up on a policy, and puts an **Undo** button on every change.
+After a change goes live it is **watched**: if sign-in failures spike or
+deployments start getting denied, Vendcraft rolls it back automatically and
+shows you why.
 
 > **Status:** early development — Phase 1 of the [roadmap](docs/roadmap.md)
 > (repo, local stack, job queue, console shell). Nothing here touches a real
@@ -81,5 +84,6 @@ make help        # everything else
 - [ADR 0002 — Product direction: guardrails for agents and operators](docs/adr/0002-product-direction.md)
 - [ADR 0003 — Wrap existing scanners instead of writing our own](docs/adr/0003-wrap-scanners.md)
 - [ADR 0004 — Safe rollout and one-click undo for every change](docs/adr/0004-safe-rollout-and-undo.md)
+- [ADR 0005 — Watch window and automatic rollback after a change](docs/adr/0005-automatic-rollback.md)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for ground rules and [docs/roadmap.md](docs/roadmap.md) for what comes next.
