@@ -2,6 +2,9 @@
 
 # Vendcraft
 
+[![CI](https://github.com/yungkolt/vendcraft/actions/workflows/ci.yml/badge.svg)](https://github.com/yungkolt/vendcraft/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Guardrails for AI agents and operators that change Azure and Microsoft Entra tenants.**
 
 Vendcraft scans tenants against baselines, turns findings into
@@ -83,3 +86,7 @@ make help        # everything else
 - [ADR 0004 — Safe rollout and one-click undo for every change](docs/adr/0004-safe-rollout-and-undo.md)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for ground rules and [docs/roadmap.md](docs/roadmap.md) for what comes next.
+
+## License
+
+[MIT](LICENSE)

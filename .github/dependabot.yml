@@ -1,0 +1,36 @@
+# Dependency updates arrive as pull requests and go through CI like any other change.
+# Grouped and weekly to keep the PR queue small for a solo maintainer.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directories: ["/api", "/worker"]
+    schedule: { interval: weekly, day: monday }
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message: { prefix: "chore(deps)" }
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: weekly, day: monday }
+    groups:
+      web-minor-and-patch:
+        update-types: [minor, patch]
+    # TypeScript 7 is held back until typescript-eslint supports it.
+    ignore:
+      - dependency-name: typescript
+        versions: [">=7"]
+    commit-message: { prefix: "chore(deps)" }
+
+  - package-ecosystem: docker
+    directories: ["/api", "/worker", "/web"]
+    schedule: { interval: weekly, day: monday }
+    commit-message: { prefix: "chore(deps)" }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message: { prefix: "chore(ci)" }
