@@ -25,6 +25,14 @@ updates:
   - package-ecosystem: docker
     directories: ["/api", "/worker", "/web"]
     schedule: { interval: weekly, day: monday }
+    # Runtime versions are stack decisions (ADR 0001), changed deliberately in their own PR:
+    # Python stays on 3.12 (projects require <3.13) and Node stays on its LTS major.
+    # Patch and security updates of the same version still come through.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
     commit-message: { prefix: "chore(deps)" }
 
   - package-ecosystem: github-actions
