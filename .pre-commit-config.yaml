@@ -43,6 +43,18 @@ repos:
         language: system
         files: ^worker/.*\.py$
         pass_filenames: false
+      - id: ruff-cli
+        name: ruff (cli)
+        entry: bash -c 'cd cli && uv run ruff format . && uv run ruff check --fix .'
+        language: system
+        files: ^cli/.*\.py$
+        pass_filenames: false
+      - id: mypy-cli
+        name: mypy (cli)
+        entry: bash -c 'cd cli && uv run mypy'
+        language: system
+        files: ^cli/.*\.py$
+        pass_filenames: false
       - id: web
         name: prettier + eslint (web)
         entry: bash -c 'cd web && pnpm exec prettier --write . && pnpm lint'
