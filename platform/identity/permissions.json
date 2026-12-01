@@ -1,0 +1,30 @@
+{
+  "$comment": "Single source of truth for the Microsoft Graph application permissions Vendcraft requests. Read by platform/identity (Terraform) and the API (onboarding, consent verification). The reader list is provisional and is finalized against the Maester and ScubaGear requirements in Phase 4. Adding a high-risk permission needs an ADR.",
+  "reader": {
+    "display_name": "Vendcraft Reader",
+    "graph_application_permissions": [
+      "AuditLog.Read.All",
+      "DeviceManagementConfiguration.Read.All",
+      "Directory.Read.All",
+      "Policy.Read.All",
+      "Reports.Read.All",
+      "RoleManagement.Read.Directory"
+    ],
+    "azure_role": "Reader"
+  },
+  "operator": {
+    "display_name": "Vendcraft Operator",
+    "graph_application_permissions": [
+      "Application.ReadWrite.OwnedBy",
+      "Group.ReadWrite.All",
+      "Policy.Read.All",
+      "Policy.ReadWrite.ConditionalAccess"
+    ],
+    "azure_role": "Contributor"
+  },
+  "forbidden_without_adr": [
+    "AppRoleAssignment.ReadWrite.All",
+    "Directory.ReadWrite.All",
+    "RoleManagement.ReadWrite.Directory"
+  ]
+}
